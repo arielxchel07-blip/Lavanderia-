@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "perfect",
+    "name": "Lavanderia Perfect",
     "slug": "perfect",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -11,6 +11,7 @@
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "com.arielxchel.lavanderia",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -37,6 +38,16 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "fcd0b825-2933-4ab3-bcff-e92702dc3768"
+      }
     }
   }
 }
