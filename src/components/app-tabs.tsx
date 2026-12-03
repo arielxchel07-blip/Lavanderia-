@@ -20,6 +20,14 @@ export default function AppTabs() {
         />
       </NativeTabs.Trigger>
 
+      <NativeTabs.Trigger name="pedidos">
+        <NativeTabs.Trigger.Label>Mis pedidos</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          src={require('@/assets/images/tabIcons/explore.png')}
+          renderingMode="template"
+        />
+      </NativeTabs.Trigger>
+
       <NativeTabs.Trigger name="admin">
         <NativeTabs.Trigger.Label>Administrar</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
