@@ -14,10 +14,12 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const UNIDADES = ['kilo', 'pieza'];
+const ESTADOS = ['recibido', 'lavando', 'listo', 'entregado'];
 
 export default function Admin() {
   const insets = useSafeAreaInsets();
   const [servicios, setServicios] = useState([]);
+  const [pedidos, setPedidos] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
 
@@ -36,6 +38,11 @@ export default function Admin() {
       .order('created_at', { ascending: false });
     if (error) Alert.alert('Error', error.message);
     else setServicios(data);
+        const { data: ped } = await supabase
+      .from('pedidos')
+      .select('*, servicios(nombre, unidad)')
+      .order('created_at', { ascending: false });
+    if (ped) setPedidos(ped);
     setCargando(false);
   }, []);
 
@@ -109,6 +116,13 @@ export default function Admin() {
     ]);
   };
 
+    const cambiarEstado = async (id, estado) => {
+    const { error } = await supabase.from('pedidos').update({ estado }).eq('id', id);
+    if (error) Alert.alert('Error', error.message);
+    else setPedidos((prev) => prev.map((p) => (p.id === id ? { ...p, estado } : p)));
+  };
+
+
   const formulario = (
     <View style={s.form}>
       <Text style={s.titulo}>Nuevo servicio</Text>
@@ -174,6 +188,30 @@ export default function Admin() {
       keyExtractor={(i) => i.id}
       keyboardShouldPersistTaps="handled"
       ListHeaderComponent={formulario}
+            ListFooterComponent={
+        <View style={{ padding: 20 }}>
+          <Text style={s.titulo}>Pedidos recibidos</Text>
+          {pedidos.length === 0 && <Text style={s.vacio}>Todavía no hay pedidos.</Text>}
+          {pedidos.map((p) => (
+            <View key={p.id} style={s.pedido}>
+              <Text style={s.cardNombre}>{p.servicios?.nombre || 'Servicio'}</Text>
+              <Text style={s.cardInfo}>👤 {p.cliente_nombre} · 📞 {p.cliente_telefono}</Text>
+              <Text style={s.cardInfo}>Cantidad: {p.cantidad} {p.servicios?.unidad || ''}</Text>
+              {!!p.fecha_recoleccion && (
+                <Text style={s.cardInfo}>Recolección: {p.fecha_recoleccion}</Text>
+              )}
+              <View style={s.estados}>
+                {ESTADOS.map((e) => (
+                  <TouchableOpacity key={e} onPress={() => cambiarEstado(p.id, e)}
+                    style={[s.chip, p.estado === e && s.chipActivo]}>
+                    <Text style={[s.chipTexto, p.estado === e && s.chipTextoActivo]}>{e}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+          ))}
+        </View>
+      }
       renderItem={({ item }) => (
         <View style={s.card}>
           {item.imagen_url ? (
@@ -235,4 +273,10 @@ const s = StyleSheet.create({
   cardPrecio: { color: '#0284c7', fontWeight: '700', marginTop: 2 },
   cardInfo: { color: '#64748b', fontSize: 12, marginTop: 2 },
   borrar: { padding: 8 },
+
+    pedido: {
+    backgroundColor: '#fff', padding: 14, borderRadius: 16, marginTop: 12,
+    shadowColor: '#0c4a6e', shadowOpacity: 0.08, shadowRadius: 8, elevation: 2,
+  },
+  estados: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }
 });
